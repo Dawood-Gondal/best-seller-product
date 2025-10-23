@@ -1,0 +1,100 @@
+<?php
+/**
+ * @category    M2Commerce Enterprise
+ * @package     M2Commerce_BestSellerWidget
+ * @copyright   Copyright (c) 2025 M2Commerce Enterprise
+ */
+
+use M2Commerce\BestSellerWidget\Block\Widget\Bestsellerdproduct;
+
+/** @var Bestsellerdproduct $block */
+
+if (!$block->isEnabled()) {
+    return; // hide if disabled from admin
+}
+
+$productCount = $block->getProductLimit();
+$imageWidth = (int)$block->getProductImageWidth();
+$imageHeight = (int)$block->getProductImageHeight();
+$fet_prodcollection = $block->getBestsellerProduct();
+$formKey = $block->getFormKey();
+$cartHelper = $block->getCartHelper();
+
+if ($productCount <= 0 || !$fet_prodcollection || !$fet_prodcollection->getSize()) {
+    return;
+}
+
+$mode = 'grid';
+$title = $block->getData('title') ?: __('Best Seller Product');
+$words = explode(' ', $title);
+$half = ceil(count($words) / 2);
+$firstHalf = implode(' ', array_slice($words, 0, $half));
+$secondHalf = implode(' ', array_slice($words, $half));
+$type = 'widget-bestseller-grid';
+?>
+
+<div class="block widget block-bestseller-products container w-screen <?= $mode ?> px-4 my-6">
+    <h2 style="font-weight: bold; font-size: 4.5rem; text-align: center; margin-bottom: 3.5rem;">
+        <span style="color: #ec4899;"><?= $firstHalf ?></span>
+        <span style="color: #8b5cf6;"><?= $secondHalf ?></span>
+    </h2>
+
+    <div class="products-<?= $mode ?> <?= $mode ?>">
+        <ol class="product-items <?= $type ?> mx-auto grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            <?php foreach ($fet_prodcollection as $item): ?>
+                <?php $_product = $block->getLoadProduct($item->getId()); ?>
+                <?php if ($_product && $_product->getIsSalable()): ?>
+                    <li class="product-item card card-interactive flex flex-col w-full rounded-xl p-3 shadow hover:shadow-lg transition duration-300">
+                        <div class="product-item-info">
+                            <?php
+                            $image_url = $block->imageHelperObj()
+                                ->init($_product, 'product_page_image_small')
+                                ->setImageFile($_product->getFile())
+                                ->resize($imageWidth, $imageHeight)
+                                ->getUrl();
+                            ?>
+                            <a href="<?= $_product->getProductUrl() ?>" class="block">
+                                <img class="mx-auto mb-3 w-full h-auto object-contain"
+                                     src="<?= $image_url ?>"
+                                     alt="<?= $block->escapeHtml($_product->getName()) ?>"/>
+                            </a>
+
+                            <div class="product-item-details text-center">
+                                <div class="product-item-name text-md font-medium text-gray-800 leading-6 line-clamp-2 mb-1 min-h-[48px]">
+                                    <a href="<?= $_product->getProductUrl() ?>" class="hover:text-blue-600 transition">
+                                        <?= $block->escapeHtml($_product->getName()) ?>
+                                    </a>
+                                </div>
+
+                                <div class="font-semibold text-green-600 mt-1 mb-3">
+                                    <?= $block->getProductPriceHtml($_product, $type); ?>
+                                </div>
+
+                                <form data-role="tocart-form"
+                                      action="<?= $block->escapeUrl($cartHelper->getAddUrl($_product)) ?>"
+                                      method="post"
+                                      class="add-to-cart-form mt-2 flex justify-center">
+                                    <input type="hidden" name="product" value="<?= $_product->getId(); ?>"/>
+                                    <input type="hidden" name="form_key" value="<?= $formKey ?>"/>
+                                    <button type="submit"
+                                            title="<?= __('Add to Cart') ?>"
+                                            style="background: linear-gradient(to right, #3B82F6, #4F46E5); color: white; padding: 10px 20px; border-radius: 9999px; border: none; font-weight: bold; cursor: pointer; transition: all 0.3s ease-in-out;"
+                                            onmouseover="this.style.background='linear-gradient(to right, #2563EB, #4338CA)'"
+                                            onmouseout="this.style.background='linear-gradient(to right, #3B82F6, #4F46E5)'">
+                                        <?= __('Add to Cart') ?>
+                                    </button>
+                                </form>
+
+                                <div class="stock-wrap mt-auto pt-3 border-t text-sm">
+                                    <div style="background-color: #d1fae5; color: #065f46; font-weight: bold; padding: 6px 12px; border-radius: 9999px; display: inline-block; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                        <?= __('In Stock') ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </ol>
+    </div>
+</div>

@@ -1,0 +1,31 @@
+{
+    "name": "m2commerce/bestseller-widget",
+    "description": "Magento 2 module to display best seller products as a widget with enable/disable configuration option.",
+    "type": "magento2-module",
+    "require": {
+        "php": "^8.1 || ^8.2 || ^8.3",
+        "magento/framework": "103.0.*",
+        "magento/module-widget": "*",
+        "magento/module-catalog": "*",
+        "magento/module-sales": "*"
+    },
+    "authors": [
+        {
+            "name": "Dawood Gondal",
+            "email": "dawoodgondaldev@gmail.com"
+        }
+    ],
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "M2Commerce\\BestSellerWidget\\": ""
+        }
+    },
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "version": "1.0.0"
+}
